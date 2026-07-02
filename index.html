@@ -1,0 +1,2056 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sedekah Aplikasi Keuangan & Tabungan Masjid Gratis</title>
+    
+    <!-- Tailwind & Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- jsPDF for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Amiri&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f0fdf4; 
+        }
+        .glass-card { 
+            background: rgba(255, 255, 255, 1); 
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05); 
+        }
+        .loader { 
+            border: 3px solid #f3f3f3; 
+            border-top: 3px solid #10b981; 
+            border-radius: 50%; 
+            width: 20px; 
+            height: 20px; 
+            animation: spin 1s linear infinite; 
+            display: inline-block; 
+        }
+        @keyframes spin { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+        
+        .tab-content { display: none; opacity: 0; transition: opacity 0.3s ease; }
+        .tab-content.active { display: block; opacity: 1; }
+        
+        #toast { transition: transform 0.3s ease, opacity 0.3s ease; }
+        .toast-show { transform: translateY(0); opacity: 1; }
+        .toast-hide { transform: translateY(100%); opacity: 0; }
+
+        .islamic-bg {
+            background-color: #022c22;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 0 L60 30 L30 60 L0 30 Z' fill='none' stroke='%23059669' stroke-width='1' stroke-opacity='0.15'/%3E%3Ccircle cx='30' cy='30' r='10' fill='none' stroke='%23059669' stroke-width='1' stroke-opacity='0.15'/%3E%3Cpath d='M0 0 L60 60 M60 0 L0 60' fill='none' stroke='%23059669' stroke-width='0.5' stroke-opacity='0.1'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col h-screen overflow-hidden">
+
+    <!-- ================= TOP PROMO BAR (SEDHEKAH BANNER) ================= -->
+    <div class="bg-gradient-to-r from-amber-600 via-emerald-800 to-emerald-950 text-white py-2.5 px-4 shadow-md flex-shrink-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full animate-pulse shadow-sm tracking-wider">PROMO SEDEKAH</span>
+                <p class="text-xs sm:text-sm font-medium tracking-wide">
+                    🕌 <span class="font-bold">100% GRATIS</span> - Sistem Aplikasi Keuangan & Tabungan Jamaah untuk Seluruh Masjid di Indonesia!
+                </p>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="openPromoModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold py-1.5 px-4 rounded-lg shadow transition-all duration-200 transform hover:scale-105 flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Hubungi Pengembang / Ajukan Pemasangan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= LAYAR LOGIN ================= -->
+    <div id="loginScreen" class="fixed inset-0 islamic-bg flex items-center justify-center p-4 z-40 mt-[44px]">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-emerald-100 flex flex-col relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-amber-600 via-amber-400 to-amber-600"></div>
+            
+            <div class="absolute -right-10 -bottom-10 w-32 h-32 opacity-5 text-emerald-950 pointer-events-none">
+                <svg viewBox="0 0 100 100" class="w-full h-full fill-current">
+                    <path d="M50 0 L100 50 L50 100 L0 50 Z" />
+                    <circle cx="50" cy="50" r="30" />
+                </svg>
+            </div>
+
+            <div class="text-center mb-6 relative">
+                <div class="relative w-16 h-16 flex items-center justify-center mx-auto mb-3">
+                    <div class="absolute inset-0 border-2 border-emerald-600 rotate-0 rounded"></div>
+                    <div class="absolute inset-0 border-2 border-emerald-600 rotate-45 rounded"></div>
+                    <div class="absolute w-12 h-12 border border-amber-500/50 rotate-12 rounded"></div>
+                    <div class="absolute w-12 h-12 border border-amber-500/50 -rotate-12 rounded"></div>
+                    <div class="bg-emerald-50 text-emerald-600 p-3 rounded-full z-10 flex items-center justify-center">
+                        <i data-lucide="landmark" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                
+                <h2 class="text-2xl font-bold text-slate-800 tracking-wide" id="loginHeaderTitle">Portal Masjid</h2>
+                <div class="flex items-center justify-center gap-1.5 mt-1.5">
+                    <span class="w-10 h-px bg-slate-200"></span>
+                    <span class="text-xs text-amber-500">۞</span>
+                    <span class="w-10 h-px bg-slate-200"></span>
+                </div>
+                <p class="text-slate-500 text-xs mt-1">Uji Coba Demo Sistem: Pilih salah satu peran di bawah ini.</p>
+            </div>
+
+            <!-- Login Role Tabs -->
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl mb-6">
+                <button onclick="setLoginRole('warga')" id="roleBtn-warga" class="py-2 px-1 rounded-lg text-xs font-bold transition-all bg-white text-emerald-600 shadow-sm whitespace-nowrap">
+                    <i data-lucide="users" class="w-3 h-3 inline-block mr-0.5"></i> Jamaah
+                </button>
+                <button onclick="setLoginRole('bendahara')" id="roleBtn-bendahara" class="py-2 px-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-800 whitespace-nowrap">
+                    <i data-lucide="wallet" class="w-3 h-3 inline-block mr-0.5"></i> Bendahara
+                </button>
+                <button onclick="setLoginRole('admin')" id="roleBtn-admin" class="py-2 px-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-800 whitespace-nowrap">
+                    <i data-lucide="shield-check" class="w-3 h-3 inline-block mr-0.5"></i> Takmir
+                </button>
+            </div>
+
+            <!-- Pre-login Helper Badges -->
+            <div class="bg-emerald-50 text-emerald-800 p-3 rounded-xl border border-emerald-100 mb-4 text-xs">
+                <p class="font-bold flex items-center gap-1 mb-0.5">
+                    <i data-lucide="key" class="w-3.5 h-3.5 text-amber-500"></i> Informasi PIN / Sandi Demo:
+                </p>
+                <ul class="list-disc pl-4 space-y-0.5" id="loginHintBox">
+                    <li><span class="font-bold">Jamaah:</span> Pilih "Bapak H. Ahmad" (PIN: <code class="font-bold font-mono">J-01</code>)</li>
+                    <li>Atau pilih <span class="font-bold">"UMUM"</span> untuk melihat laporan tanpa sandi.</li>
+                </ul>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                <!-- Searchable Combobox Layar Login Jamaah -->
+                <div id="loginWargaGroup" class="relative">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Pilih / Cari Nama Jamaah</label>
+                    <div class="relative">
+                        <input type="text" id="login-warga-search" 
+                               placeholder="Ketik No. Anggota, Nama, atau 'UMUM'..." 
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-emerald-500 focus:bg-white transition text-sm font-medium"
+                               onfocus="showLoginSuggestions()" 
+                               oninput="filterLoginSuggestions()">
+                        
+                        <!-- Menyimpan No Anggota/Blok yang terpilih secara tersembunyi -->
+                        <input type="hidden" id="login-warga-blok" value="">
+                        
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
+                            <i data-lucide="chevrons-up-down" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Dropdown Panel Hasil Filter Login -->
+                    <div id="login-suggestions" class="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-2xl max-h-48 overflow-y-auto z-50 hidden">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <div id="loginAdminGroup" class="hidden">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Username Pengurus</label>
+                    <input type="text" id="login-admin-user" value="admin" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-emerald-500 focus:bg-white transition text-sm font-medium" placeholder="Masukkan username" readonly>
+                </div>
+
+                <!-- Group Input Password -->
+                <div id="loginPasswordGroup">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1" id="loginPasswordLabel">Password / PIN Akses</label>
+                    <input type="password" id="login-password" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-emerald-500 focus:bg-white transition text-sm" placeholder="••••••••">
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition flex justify-center items-center gap-2 shadow-lg shadow-emerald-500/20 mt-6">
+                    <i data-lucide="log-in" class="w-5 h-5"></i> Masuk Sistem (Demo)
+                </button>
+            </form>
+            
+            <p class="text-center text-[11px] text-slate-400 mt-5">Aplikasi demo berjalan sepenuhnya di browser (local storage).</p>
+            <div class="mt-4 p-3 bg-emerald-50 rounded-xl border border-emerald-100 text-center shadow-inner">
+                <p class="text-[11px] font-bold text-emerald-800 tracking-wide leading-relaxed italic">
+                    "Saya Sedekahkan Aplikasi Keuangan Masjid Untuk Kemaslahatan Umat"
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SISTEM UTAMA APLIKASI ================= -->
+    <div id="mainApp" class="flex flex-col h-screen overflow-hidden hidden mt-0">
+        
+        <!-- Navbar -->
+        <nav class="bg-emerald-700 text-white shadow-md z-10 flex-shrink-0">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between py-3">
+                    <div class="flex items-center justify-between w-full lg:w-auto mb-3 lg:mb-0">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-white/20 p-2 rounded-lg">
+                                <i data-lucide="landmark" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <span class="font-bold text-lg tracking-wide block leading-none" id="appTitleHeader">Sistem Kas Masjid</span>
+                                <span class="text-xs text-emerald-200" id="userBadgeRole">Role: Jamaah</span>
+                            </div>
+                        </div>
+                        <button onclick="handleLogout()" class="lg:hidden text-white/80 hover:text-white p-2" title="Keluar">
+                            <i data-lucide="log-out" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Tab Menu -->
+                    <div class="flex items-center space-x-1 bg-emerald-800/50 p-1 rounded-xl overflow-x-auto max-w-full">
+                        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors bg-white text-emerald-700 shadow-sm whitespace-nowrap">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard Kas
+                        </button>
+                        <button onclick="switchTab('iuran')" id="tab-iuran" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors text-emerald-100 hover:text-white hover:bg-emerald-600 whitespace-nowrap">
+                            <i data-lucide="wallet" class="w-4 h-4"></i> Tabungan Anda
+                        </button>
+                        <button onclick="switchTab('warga')" id="tab-warga" class="hidden items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors text-emerald-100 hover:text-white hover:bg-emerald-600 whitespace-nowrap">
+                            <i data-lucide="users" class="w-4 h-4"></i> Data Jamaah
+                        </button>
+                        <button onclick="switchTab('pengaturan')" id="tab-pengaturan" class="hidden items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors text-emerald-100 hover:text-white hover:bg-emerald-600 whitespace-nowrap">
+                            <i data-lucide="settings" class="w-4 h-4"></i> Pengaturan
+                        </button>
+                        <button onclick="openPromoModal()" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-900 shadow transition whitespace-nowrap">
+                            <i data-lucide="gift" class="w-4 h-4"></i> Pesan Aplikasi Gratis
+                        </button>
+                        <button onclick="handleLogout()" class="hidden lg:flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-rose-200 hover:text-white hover:bg-rose-800 transition">
+                            <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 relative">
+            <div class="max-w-7xl mx-auto">
+                
+                <!-- Global Loader -->
+                <div id="globalLoader" class="absolute inset-0 bg-slate-50/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center rounded-2xl hidden">
+                    <div class="loader !w-12 !h-12 !border-4 !border-t-emerald-600 mb-4"></div>
+                    <p class="text-slate-600 font-medium animate-pulse">Memproses Data...</p>
+                </div>
+
+                <!-- ================= TAB: DASHBOARD ================= -->
+                <div id="view-dashboard" class="tab-content active space-y-6">
+                    <div class="glass-card rounded-2xl p-6 relative overflow-hidden border-b-4 border-amber-500 bg-gradient-to-r from-emerald-800 to-emerald-950 text-white shadow-lg">
+                        <div class="relative z-10 flex flex-col md:flex-row justify-between items-center text-center md:text-left gap-4">
+                            <div>
+                                <div class="text-[10px] font-bold uppercase tracking-widest text-emerald-300 mb-1 flex items-center justify-center md:justify-start gap-1">
+                                    <span class="inline-block w-1.5 h-1.5 bg-amber-400 rotate-45"></span>
+                                    Ahlan Wa Sahlan - Layanan Jamaah & Takmir
+                                    <span class="inline-block w-1.5 h-1.5 bg-amber-400 rotate-45"></span>
+                                </div>
+                                <h2 class="text-xl md:text-2xl font-bold tracking-wide" id="welcomeMsg">Sistem Akuntansi Transparan</h2>
+                                <p class="text-emerald-100/80 text-xs mt-1 max-w-lg">Mari bersama memakmurkan baitullah dengan pembukuan keuangan kas masjid dan pengelolaan tabungan jamaah yang amanah.</p>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="text-amber-300 text-lg md:text-2xl font-serif tracking-widest bg-emerald-900/50 px-5 py-2 rounded-xl border border-emerald-700/50" style="font-family: 'Amiri', serif;">
+                                    بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                                </div>
+                                <span class="text-[9px] text-emerald-300/70 mt-1 italic">"Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang"</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="glass-card p-6 rounded-2xl flex items-center justify-between border-l-4 border-emerald-500">
+                            <div><p class="text-sm font-semibold text-slate-500">Saldo Akhir Kas Masjid</p><h3 class="text-3xl font-bold text-slate-800 mt-1" id="dash-saldo">Rp 0</h3></div>
+                            <div class="p-4 bg-emerald-50 rounded-full text-emerald-600"><i data-lucide="wallet" class="w-8 h-8"></i></div>
+                        </div>
+                        <div class="glass-card p-6 rounded-2xl flex items-center justify-between border-l-4 border-teal-500">
+                            <div><p class="text-sm font-semibold text-slate-500">Total Pemasukan (Filter)</p><h3 class="text-2xl font-bold text-slate-800 mt-1" id="dash-masuk">Rp 0</h3></div>
+                            <div class="p-3 bg-teal-50 rounded-full text-teal-600"><i data-lucide="trending-up" class="w-6 h-6"></i></div>
+                        </div>
+                        <div class="glass-card p-6 rounded-2xl flex items-center justify-between border-l-4 border-rose-500">
+                            <div><p class="text-sm font-semibold text-slate-500">Total Pengeluaran (Filter)</p><h3 class="text-2xl font-bold text-slate-800 mt-1" id="dash-keluar">Rp 0</h3></div>
+                            <div class="p-3 bg-rose-50 rounded-full text-rose-600"><i data-lucide="trending-down" class="w-6 h-6"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Form Input Transaksi Takmir -->
+                        <div class="lg:col-span-1" id="adminFormSection">
+                            <div class="glass-card p-6 rounded-2xl sticky top-0 border border-slate-100">
+                                <h2 class="text-lg font-bold mb-4 flex items-center gap-2 border-b pb-2">
+                                    <div class="relative w-5 h-5 flex-shrink-0 flex items-center justify-center">
+                                        <div class="absolute w-4 h-4 border border-amber-500 rotate-0 rounded-sm"></div>
+                                        <div class="absolute w-4 h-4 border border-amber-500 rotate-45 rounded-sm"></div>
+                                        <div class="w-1.5 h-1.5 bg-emerald-600 rounded-full z-10"></div>
+                                    </div>
+                                    Catat Transaksi Kas (Demo)
+                                </h2>
+                                <form id="formTransaksi" onsubmit="submitTransaksi(event)" class="space-y-4">
+                                    <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Tanggal</label><input type="date" id="tx-tanggal" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-emerald-500 focus:bg-white transition text-sm"></div>
+                                    
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Jenis</label>
+                                        <select id="tx-jenis" onchange="updateKategoriDropdown()" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-emerald-500 focus:bg-white transition text-sm">
+                                            <option value="Pemasukan">Pemasukan (Infaq / Masuk)</option>
+                                            <option value="Pengeluaran">Pengeluaran (Keluar)</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Kategori</label>
+                                        <select id="tx-kategori" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-emerald-500 focus:bg-white transition text-sm">
+                                        </select>
+                                    </div>
+
+                                    <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Keterangan</label><input type="text" id="tx-keterangan" required placeholder="Detail transaksi..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-emerald-500 focus:bg-white transition text-sm"></div>
+                                    <div><label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Nominal (Rp)</label><input type="number" id="tx-nominal" required min="1" placeholder="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-emerald-500 focus:bg-white transition text-sm text-right font-medium"></div>
+
+                                    <button type="submit" id="btn-tx-submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 rounded-lg transition shadow-sm flex items-center justify-center gap-2">
+                                        <i data-lucide="save" class="w-4 h-4"></i> Simpan Transaksi
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Laporan & Filter -->
+                        <div class="lg:col-span-2 space-y-6" id="reportMainSection">
+                            
+                            <!-- PANEL REKAPITULASI (Rekap Laporan Keuangan Sederhana) -->
+                            <div class="glass-card p-6 rounded-2xl flex flex-col border border-emerald-100/50 shadow-inner bg-white">
+                                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b pb-2 mb-4">
+                                    <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                                        <div class="relative w-4 h-4 flex-shrink-0 flex items-center justify-center">
+                                            <div class="absolute w-3.5 h-3.5 border border-amber-500 rotate-0 rounded-sm"></div>
+                                            <div class="absolute w-3.5 h-3.5 border border-amber-500 rotate-45 rounded-sm"></div>
+                                            <div class="w-1 h-1 bg-emerald-600 rounded-full z-10"></div>
+                                        </div>
+                                        Rekapitulasi Penerimaan & Pengeluaran Kas (Filter Aktif)
+                                    </h2>
+                                    <button onclick="exportRekapToPDF()" class="px-2.5 py-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded transition flex items-center justify-center gap-1 font-semibold shadow-sm">
+                                        <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Export Rekap PDF
+                                    </button>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                                    <!-- Kolom Kiri: Penerimaan -->
+                                    <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 flex flex-col">
+                                        <h3 class="font-bold text-emerald-800 mb-2 uppercase tracking-wide flex justify-between border-b border-emerald-200 pb-1">
+                                            <span>Penerimaan (Debet)</span>
+                                            <span id="rekap-total-masuk" class="text-emerald-700">Rp 0</span>
+                                        </h3>
+                                        <div class="flex-1 space-y-1.5 max-h-[140px] overflow-y-auto" id="rekap-list-penerimaan">
+                                            <!-- List Kategori Penerimaan via JS -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Kolom Kanan: Pengeluaran -->
+                                    <div class="bg-rose-50/50 p-4 rounded-xl border border-rose-100 flex flex-col">
+                                        <h3 class="font-bold text-rose-800 mb-2 uppercase tracking-wide flex justify-between border-b border-rose-200 pb-1">
+                                            <span>Pengeluaran (Kredit)</span>
+                                            <span id="rekap-total-keluar" class="text-rose-700">Rp 0</span>
+                                        </h3>
+                                        <div class="flex-1 space-y-1.5 max-h-[140px] overflow-y-auto" id="rekap-list-pengeluaran">
+                                            <!-- List Kategori Pengeluaran via JS -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Ringkasan Saldo Akhir Terkoneksi -->
+                                <div class="mt-4 pt-3 border-t border-dashed grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+                                    <div class="p-2 bg-slate-50 border rounded-xl">
+                                        <p class="text-[10px] text-slate-500 font-semibold uppercase">Saldo Awal</p>
+                                        <p class="text-xs font-bold text-slate-800 mt-0.5" id="rekap-saldo-awal">Rp 0</p>
+                                    </div>
+                                    <div class="p-2 bg-emerald-50/70 border border-emerald-100 rounded-xl">
+                                        <p class="text-[10px] text-emerald-700 font-semibold uppercase">Penerimaan</p>
+                                        <p class="text-xs font-bold text-emerald-800 mt-0.5" id="rekap-masuk-ringkas">Rp 0</p>
+                                    </div>
+                                    <div class="p-2 bg-rose-50/70 border border-rose-100 rounded-xl">
+                                        <p class="text-[10px] text-rose-700 font-semibold uppercase">Pengeluaran</p>
+                                        <p class="text-xs font-bold text-rose-800 mt-0.5" id="rekap-keluar-ringkas">Rp 0</p>
+                                    </div>
+                                    <div class="p-2 bg-blue-50 border border-blue-100 rounded-xl col-span-2 md:col-span-1">
+                                        <p class="text-[10px] text-blue-700 font-semibold uppercase">Saldo Akhir</p>
+                                        <p class="text-xs font-bold text-blue-800 mt-0.5" id="rekap-saldo-akhir">Rp 0</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Table Area - Buku Kas Harian Format -->
+                            <div class="glass-card rounded-2xl overflow-hidden flex flex-col border border-slate-100">
+                                <div class="p-4 border-b border-slate-100 bg-slate-50 flex flex-col md:flex-row gap-3 items-end justify-between">
+                                    <div class="flex flex-wrap gap-3 flex-1">
+                                        <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Mulai</label><input type="date" id="filter-start" onchange="resetPageAndRender()" class="px-2 py-1.5 text-sm border rounded bg-white w-32"></div>
+                                        <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Akhir</label><input type="date" id="filter-end" onchange="resetPageAndRender()" class="px-2 py-1.5 text-sm border rounded bg-white w-32"></div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Kategori</label>
+                                            <select id="filter-kategori" onchange="resetPageAndRender()" class="px-2 py-1.5 text-sm border rounded bg-white w-40">
+                                                <option value="Semua">Semua Kategori</option>
+                                                <optgroup label="Pemasukan" id="opt-filter-masuk"></optgroup>
+                                                <optgroup label="Pengeluaran" id="opt-filter-keluar"></optgroup>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2 w-full md:w-auto">
+                                        <button onclick="resetFilter()" class="px-3 py-1.5 text-sm bg-slate-200 hover:bg-slate-300 text-slate-700 rounded transition flex-1 md:flex-none">Reset</button>
+                                        <button onclick="exportToPDF()" class="px-3 py-1.5 text-sm bg-rose-600 hover:bg-rose-700 text-white rounded transition flex items-center justify-center gap-2 flex-1 md:flex-none shadow-sm font-semibold">
+                                            <i data-lucide="file-down" class="w-4 h-4"></i> Export PDF
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse" id="transaksiTable">
+                                        <thead class="sticky top-0 bg-white shadow-sm z-10">
+                                            <tr class="text-slate-500 text-xs uppercase tracking-wider border-b">
+                                                <th class="py-3 px-4 font-semibold">Tanggal</th>
+                                                <th class="py-3 px-4 font-semibold">Keterangan</th>
+                                                <th class="py-3 px-4 font-semibold">Kategori</th>
+                                                <th class="py-3 px-4 font-semibold text-right text-emerald-700 bg-emerald-50/50">Debet (Masuk)</th>
+                                                <th class="py-3 px-4 font-semibold text-right text-rose-700 bg-rose-50/50">Kredit (Keluar)</th>
+                                                <th class="py-3 px-4 font-semibold text-right bg-blue-50/30">Saldo</th>
+                                                <th class="py-3 px-4 font-semibold text-center">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dash-table-body" class="text-sm divide-y divide-slate-100">
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Pagination Transaksi -->
+                                <div class="p-4 bg-slate-50 border-t flex items-center justify-between">
+                                    <span class="text-xs text-slate-500" id="tx-page-info">Menampilkan 0-0 dari 0 data</span>
+                                    <div class="flex gap-2">
+                                        <button id="tx-prev-btn" onclick="changeTxPage(-1)" class="px-3 py-1 bg-white border rounded text-xs font-semibold hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">Kembali</button>
+                                        <button id="tx-next-btn" onclick="changeTxPage(1)" class="px-3 py-1 bg-white border rounded text-xs font-semibold hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">Lanjut</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= TAB: DATA JAMAAH ================= -->
+                <div id="view-warga" class="tab-content space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Form Input Jamaah -->
+                        <div class="lg:col-span-1">
+                            <div class="glass-card p-6 rounded-2xl sticky top-0 border border-slate-100">
+                                <h2 class="text-lg font-bold mb-4 flex items-center gap-2 border-b pb-2"><i data-lucide="user-plus" class="w-5 h-5 text-emerald-600"></i> Tambah / Edit Jamaah (Demo)</h2>
+                                <form id="formWarga" onsubmit="handleWargaSubmit(event)" class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">No Anggota / Alamat</label>
+                                        <input type="text" id="warga-blok" required placeholder="Contoh: J-01 atau Jl. Mawar No. 4" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-emerald-500 focus:bg-white transition text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Nama Lengkap Jamaah</label>
+                                        <input type="text" id="warga-nama" required placeholder="Nama lengkap..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-emerald-500 focus:bg-white transition text-sm">
+                                    </div>
+                                    <button type="submit" id="btn-warga-submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 rounded-lg transition shadow-sm flex items-center justify-center gap-2 mt-2">
+                                        <i data-lucide="save" class="w-4 h-4"></i> Simpan Data Jamaah
+                                    </button>
+                                    <button type="button" onclick="resetWargaForm()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium py-2 rounded-lg transition text-sm mt-2">
+                                        Batal / Form Baru
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Tabel Jamaah -->
+                        <div class="lg:col-span-2">
+                            <div class="glass-card rounded-2xl overflow-hidden flex flex-col border border-slate-100">
+                                <div class="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                                    <h3 class="font-bold text-slate-700">Daftar Jamaah Terdaftar</h3>
+                                    <span class="text-xs bg-emerald-100 text-emerald-700 py-1 px-3 rounded-full font-bold shadow-sm" id="warga-count">0 Jamaah</span>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead class="sticky top-0 bg-white shadow-sm z-10">
+                                            <tr class="text-slate-500 text-xs uppercase tracking-wider border-b">
+                                                <th class="py-3 px-4 font-semibold w-1/4">No / Alamat</th>
+                                                <th class="py-3 px-4 font-semibold w-2/4">Nama Jamaah</th>
+                                                <th class="py-3 px-4 font-semibold w-1/4 text-right">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="warga-table-body" class="text-sm divide-y divide-slate-100">
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <!-- Pagination Jamaah -->
+                                <div class="p-4 bg-slate-50 border-t flex items-center justify-between">
+                                    <span class="text-xs text-slate-500" id="warga-page-info">Menampilkan 0-0 dari 0 jamaah</span>
+                                    <div class="flex gap-2">
+                                        <button id="warga-prev-btn" onclick="changeWargaPage(-1)" class="px-3 py-1 bg-white border rounded text-xs font-semibold hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">Kembali</button>
+                                        <button id="warga-next-btn" onclick="changeWargaPage(1)" class="px-3 py-1 bg-white border rounded text-xs font-semibold hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">Lanjut</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= TAB: TABUNGAN JAMAAH (LEDGER) ================= -->
+                <div id="view-iuran" class="tab-content space-y-6">
+                    <div class="glass-card p-6 rounded-2xl border border-slate-100">
+                        <div class="flex flex-col md:flex-row gap-4 items-end mb-6">
+                            
+                            <!-- Searchable Combobox Field -->
+                            <div class="flex-1 w-full relative" id="searchable-warga-container">
+                                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Pilih No Anggota / Nama Jamaah</label>
+                                <div class="relative">
+                                    <input type="text" id="iuran-warga-search" 
+                                           placeholder="Ketik No. Anggota atau Nama Jamaah..." 
+                                           class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:border-emerald-500 transition focus:bg-white text-sm font-medium"
+                                           onfocus="showWargaSuggestions()" 
+                                           oninput="filterWargaSuggestions()">
+                                    
+                                    <!-- Hidden input -->
+                                    <input type="hidden" id="iuran-warga" value="">
+                                    
+                                    <!-- Chevrons / Search Icon -->
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
+                                        <i data-lucide="chevrons-up-down" class="w-4 h-4"></i>
+                                    </div>
+                                </div>
+                                
+                                <!-- Dropdown Suggestion List container -->
+                                <div id="warga-suggestions" class="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-64 overflow-y-auto z-40 hidden">
+                                    <!-- Populated dynamically via Javascript -->
+                                </div>
+                            </div>
+                            
+                            <div class="w-full md:w-48">
+                                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Tahun Periode</label>
+                                <input type="number" id="iuran-tahun" value="2026" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg outline-none focus:border-emerald-500 transition font-bold text-center">
+                            </div>
+                            <button onclick="loadIuranWarga()" class="w-full md:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition flex items-center justify-center gap-2 shadow-sm">
+                                <i data-lucide="search" class="w-4 h-4"></i> Tampilkan Rekening
+                            </button>
+                        </div>
+
+                        <!-- Placeholder -->
+                        <div id="iuran-placeholder" class="text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                            <i data-lucide="search-x" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+                            <p class="text-slate-500 font-medium">Silakan ketik atau pilih Jamaah dan Tahun untuk memuat mutasi buku rekening tabungan.</p>
+                        </div>
+
+                        <!-- Iuran Grid & Ledger Container -->
+                        <div id="iuran-grid-container" class="hidden space-y-6">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b pb-4">
+                                <div>
+                                    <h3 class="font-bold text-lg text-slate-800">Buku Rekening Koran Tabungan <span id="lbl-iuran-tahun" class="text-emerald-600"></span></h3>
+                                    <p class="text-sm text-slate-500" id="lbl-iuran-nama-jamaah">Nama Jamaah: -</p>
+                                </div>
+                                <button onclick="exportIuranPDF()" class="px-4 py-2 text-sm bg-rose-600 hover:bg-rose-700 text-white rounded-lg transition flex items-center gap-2 shadow-sm">
+                                    <i data-lucide="file-down" class="w-4 h-4"></i> Cetak Buku Tabungan (PDF)
+                                </button>
+                            </div>
+
+                            <!-- Summary Info -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-xl flex items-center justify-between">
+                                    <div>
+                                        <p class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Total Setoran (Masuk)</p>
+                                        <h4 class="text-2xl font-bold text-emerald-800 mt-1" id="tabungan-total-setor">Rp 0</h4>
+                                    </div>
+                                    <div class="p-3 bg-emerald-100 rounded-lg text-emerald-700"><i data-lucide="arrow-up-right" class="w-6 h-6"></i></div>
+                                </div>
+                                <div class="bg-rose-50 border border-rose-100 p-4 rounded-xl flex items-center justify-between">
+                                    <div>
+                                        <p class="text-xs font-bold text-rose-700 uppercase tracking-wider">Total Penarikan (Keluar)</p>
+                                        <h4 class="text-2xl font-bold text-rose-800 mt-1" id="tabungan-total-tarik">Rp 0</h4>
+                                    </div>
+                                    <div class="p-3 bg-rose-100 rounded-lg text-rose-700"><i data-lucide="arrow-down-left" class="w-6 h-6"></i></div>
+                                </div>
+                            </div>
+
+                            <!-- Admin Form Setor Tabungan -->
+                            <div id="adminTabunganFormSection" class="hidden bg-slate-50 p-5 rounded-xl border border-slate-200">
+                                <h4 class="font-bold text-sm text-slate-700 mb-3 flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4 text-emerald-600"></i> Input Transaksi Tabungan Baru</h4>
+                                <form id="formTransaksiTabungan" onsubmit="submitTransaksiTabungan(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Tanggal</label>
+                                        <input type="date" id="tab-tanggal" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-emerald-500 text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Jenis Transaksi</label>
+                                        <select id="tab-jenis" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-emerald-500 text-sm">
+                                            <option value="Setoran">Setoran (Masuk)</option>
+                                            <option value="Penarikan">Penarikan (Keluar/Ambil)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Keterangan / Keperluan</label>
+                                        <input type="text" id="tab-keterangan" required placeholder="Contoh: Setoran Qurban, Penarikan Sosial" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-emerald-500 text-sm">
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <div class="flex-1">
+                                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Nominal (Rp)</label>
+                                            <input type="number" id="tab-nominal" required min="1" placeholder="0" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-emerald-500 text-sm text-right font-medium">
+                                        </div>
+                                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-lg transition shadow-sm text-sm h-[38px] flex items-center justify-center">
+                                            Simpan
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Ledger Table -->
+                            <div class="border rounded-xl overflow-hidden bg-white">
+                                <div class="p-3 bg-slate-50 border-b font-bold text-sm text-slate-700 flex justify-between items-center">
+                                    <span>Riwayat Buku Kas Tabungan Jamaah</span>
+                                    <span class="text-xs bg-emerald-100 text-emerald-800 py-1 px-2.5 rounded-full font-bold" id="tabungan-saldo-bersih">Saldo Akhir: Rp 0</span>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr class="text-slate-500 text-xs uppercase tracking-wider border-b bg-slate-50">
+                                                <th class="py-3 px-4 font-semibold">Tanggal</th>
+                                                <th class="py-3 px-4 font-semibold">Keterangan</th>
+                                                <th class="py-3 px-4 font-semibold text-right">Setoran (+)</th>
+                                                <th class="py-3 px-4 font-semibold text-right">Penarikan (-)</th>
+                                                <th class="py-3 px-4 font-semibold text-center">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tab-table-body" class="text-sm divide-y divide-slate-100">
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= TAB: PENGATURAN ================= -->
+                <div id="view-pengaturan" class="tab-content max-w-2xl mx-auto">
+                    <div class="glass-card p-8 rounded-2xl border border-slate-100">
+                        <h2 class="text-2xl font-bold mb-6 flex items-center gap-2 border-b pb-4"><i data-lucide="settings-2" class="w-6 h-6 text-emerald-600"></i> Pengaturan Sistem Masjid</h2>
+                        
+                        <form id="formPengaturan" onsubmit="submitSettings(event)" class="space-y-5">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">Nama Masjid / Yayasan</label>
+                                <input type="text" id="set-nama" required class="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">Rekomendasi Setoran Tabungan per Bulan (Rp)</label>
+                                <input type="number" id="set-nominal" required class="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">Kategori Pemasukan</label>
+                                <textarea id="set-cat-masuk" rows="3" required class="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-mono"></textarea>
+                                <p class="text-xs text-slate-500 mt-1">Pisahkan dengan koma (,).</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">Kategori Pengeluaran</label>
+                                <textarea id="set-cat-keluar" rows="3" required class="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-mono"></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Password Baru Takmir (Admin)</label>
+                                    <input type="password" id="set-pwd-admin" required class="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Password Baru Bendahara</label>
+                                    <input type="password" id="set-pwd-bendahara" required class="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Password Baru Jamaah</label>
+                                    <input type="password" id="set-pwd-warga" required class="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                                </div>
+                            </div>
+                            
+                            <div class="pt-4 border-t border-slate-100">
+                                <button type="submit" id="btn-set-submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-lg transition flex justify-center items-center gap-2">
+                                    <i data-lucide="check-circle" class="w-5 h-5"></i> Simpan Pengaturan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MEDIA PROMOSI MODAL (SEDEKAH FORM) ================= -->
+    <div id="promoModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-[70] hidden">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-100 flex flex-col relative max-h-[90vh] overflow-y-auto">
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-amber-500 via-emerald-600 to-emerald-800"></div>
+            
+            <button onclick="closePromoModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-2 rounded-full hover:bg-slate-100 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="text-center mb-6">
+                <span class="inline-block bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase px-3 py-1 rounded-full mb-3 tracking-widest">Infaq / Sedekah Teknologi</span>
+                <h3 class="text-2xl font-bold text-slate-800">Ajukan Pemasangan Gratis</h3>
+                <p class="text-xs text-slate-500 mt-1.5 px-4">
+                    Sistem ini akan di-deploy menggunakan <span class="font-semibold text-emerald-700">Google Apps Script & Spreadsheet</span>. 100% gratis biaya server & amanah selamanya!
+                </p>
+            </div>
+
+            <form id="promoForm" onsubmit="handlePromoSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Nama Lengkap Pengaju</label>
+                    <div class="relative">
+                        <input type="text" id="promo-nama" required placeholder="Contoh: H. Ahmad Fauzi" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-emerald-500 focus:bg-white transition text-sm">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"><i data-lucide="user" class="w-4 h-4"></i></div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Nama Masjid / Musholla</label>
+                    <div class="relative">
+                        <input type="text" id="promo-masjid" required placeholder="Contoh: Masjid Jami' Al-Barokah" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-emerald-500 focus:bg-white transition text-sm">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"><i data-lucide="landmark" class="w-4 h-4"></i></div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Kota / Kabupaten & Alamat</label>
+                    <div class="relative">
+                        <input type="text" id="promo-alamat" required placeholder="Contoh: Kebayoran Baru, Jakarta Selatan" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-emerald-500 focus:bg-white transition text-sm">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"><i data-lucide="map-pin" class="w-4 h-4"></i></div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Nomor WhatsApp Pengaju</label>
+                    <div class="relative">
+                        <input type="tel" id="promo-wa" required placeholder="Contoh: 081234567890" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-emerald-500 focus:bg-white transition text-sm font-mono">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"><i data-lucide="phone" class="w-4 h-4"></i></div>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-amber-50 rounded-xl border border-amber-100 text-xs text-amber-900 flex gap-2">
+                    <i data-lucide="info" class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5"></i>
+                    <p class="leading-relaxed">
+                        Menekan tombol di bawah akan mengarahkan Anda ke WhatsApp pengembang untuk memproses instalasi & set-up sistem gratis hingga siap pakai.
+                    </p>
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition flex justify-center items-center gap-2 shadow-lg shadow-emerald-500/20">
+                    <i data-lucide="message-square" class="w-5 h-5"></i> Ajukan via WhatsApp
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-[60] hidden">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-100 flex flex-col relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1.5 bg-emerald-600"></div>
+            <h3 class="text-lg font-bold text-slate-800" id="confirmModalTitle">Konfirmasi Tindakan</h3>
+            <p class="text-sm text-slate-500 mt-2" id="confirmModalMsg">Apakah Anda yakin ingin memproses ini?</p>
+            <div class="flex gap-3 justify-end mt-6">
+                <button id="confirmCancelBtn" class="px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition font-medium">Batal</button>
+                <button id="confirmOkBtn" class="px-4 py-2 text-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition font-bold">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast UI -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-slate-800 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-3 toast-hide z-50">
+        <i id="toast-icon" data-lucide="info" class="w-5 h-5 text-emerald-400"></i>
+        <span id="toast-msg" class="font-medium text-sm">Pesan disini</span>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        
+        // PENTING: Karena ini adalah aplikasi promo dummy / preview, kita mensimulasikan database 
+        // di dalam memory/localStorage agar user langsung dapat berinteraksi dengan lancar tanpa error server.
+        let state = {
+            settings: {
+                nama_masjid: 'Masjid Al-Ikhlas (Demo)', 
+                nominal_tabungan: '100000', 
+                kategori_pemasukan: 'Infaq Jumat,Sedekah Subuh,Tabungan Jamaah,Zakat Fitrah,Wakaf', 
+                kategori_pengeluaran: 'Bisaroh Imam,Operasional Masjid,Kebersihan,Sosial Kemasyarakatan', 
+                password_admin: 'takmir123', 
+                password_bendahara: 'bendahara123', 
+                password_warga: 'jamaah123'
+            },
+            warga: [
+                { blok: 'J-01', nama: 'Bapak H. Ahmad Fauzi' }, 
+                { blok: 'J-02', nama: 'Bapak Lukman Hakim' },
+                { blok: 'J-03', nama: 'Ibu Hj. Aminah' },
+                { blok: 'J-04', nama: 'Bapak Muhammad Yusuf' }
+            ],
+            transactions: [
+                { id: '1700000000001', tanggal: '2026-06-01', jenis: 'Pemasukan', kategori: 'Infaq Jumat', keterangan: 'Kotak Amal Jumat Berkah Utama', nominal: 4500000, blokRef: '', bulanRef: '6', tahunRef: '2026' },
+                { id: '1700000000002', tanggal: '2026-06-03', jenis: 'Pengeluaran', kategori: 'Operasional Masjid', keterangan: 'Pembayaran Rekening Listrik & Air PLN', nominal: 1200000, blokRef: '', bulanRef: '6', tahunRef: '2026' },
+                { id: '1700000000003', tanggal: '2026-06-05', jenis: 'Pemasukan', kategori: 'Tabungan Jamaah', keterangan: 'Setoran Tabungan Qurban', nominal: 500000, blokRef: 'J-01', bulanRef: '6', tahunRef: '2026' },
+                { id: '1700000000004', tanggal: '2026-06-05', jenis: 'Pemasukan', kategori: 'Tabungan Jamaah', keterangan: 'Setoran Tabungan Qurban', nominal: 500000, blokRef: 'J-02', bulanRef: '6', tahunRef: '2026' },
+                { id: '1700000000005', tanggal: '2026-06-06', jenis: 'Pengeluaran', kategori: 'Bisaroh Imam', keterangan: 'Khatib & Imam Shalat Jumat', nominal: 400000, blokRef: '', bulanRef: '6', tahunRef: '2026' },
+                { id: '1700000000006', tanggal: '2026-06-10', jenis: 'Pemasukan', kategori: 'Sedekah Subuh', keterangan: 'Sedekah Subuh dari Hamba Allah', nominal: 750000, blokRef: '', bulanRef: '6', tahunRef: '2026' },
+                { id: '1700000000007', tanggal: '2026-06-12', jenis: 'Pengeluaran', kategori: 'Kebersihan', keterangan: 'Beli Sabun & Alat Pel Kebersihan Masjid', nominal: 150000, blokRef: '', bulanRef: '6', tahunRef: '2026' }
+            ]
+        };
+
+        // Simpan state awal di localStorage jika belum ada, agar manipulasi data menetap selama demo
+        if (localStorage.getItem('simasjid_demo_state')) {
+            try {
+                state = JSON.parse(localStorage.getItem('simasjid_demo_state'));
+            } catch(e) {
+                console.error("Gagal load state lama, menggunakan model dasar.");
+            }
+        } else {
+            localStorage.setItem('simasjid_demo_state', JSON.stringify(state));
+        }
+
+        let curSession = { isLoggedIn: false, role: '', userBlok: '' };
+        let currentLoginRole = 'warga'; 
+
+        // Pagination States
+        let txCurrentPage = 1;
+        const txPageSize = 10; 
+        let txFilteredCache = [];
+        let globalSaldoAwal = 0; 
+
+        let wargaCurrentPage = 1;
+        const wargaPageSize = 10;
+        let wargaFilteredCache = [];
+
+        // Reusable confirmation modal state
+        let confirmCallback = null;
+        function showConfirm(title, msg, onOk) {
+            document.getElementById('confirmModalTitle').innerText = title;
+            document.getElementById('confirmModalMsg').innerText = msg;
+            confirmCallback = onOk;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        document.getElementById('confirmCancelBtn').onclick = () => {
+            document.getElementById('confirmModal').classList.add('hidden');
+            confirmCallback = null;
+        };
+        document.getElementById('confirmOkBtn').onclick = () => {
+            document.getElementById('confirmModal').classList.add('hidden');
+            if (confirmCallback) confirmCallback();
+            confirmCallback = null;
+        };
+
+        const formatRp = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
+        const formatTgl = (str) => {
+            if(!str) return '';
+            const parts = str.split('-');
+            if (parts.length === 3) {
+                const bulanNms = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                return `${parts[2]} ${bulanNms[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+            }
+            return new Date(str).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        };
+
+        const showToast = (msg, isError = false) => {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            document.getElementById('toast-icon').setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle');
+            document.getElementById('toast-icon').className = `w-5 h-5 ${isError ? 'text-rose-400' : 'text-emerald-400'}`;
+            lucide.createIcons();
+            toast.classList.remove('toast-hide'); toast.classList.add('toast-show');
+            setTimeout(() => { toast.classList.remove('toast-show'); toast.classList.add('toast-hide'); }, 3000);
+        };
+
+        const toggleLoader = (show) => document.getElementById('globalLoader').classList.toggle('hidden', !show);
+
+        // PROMO MODAL HANDLERS
+        function openPromoModal() {
+            document.getElementById('promoModal').classList.remove('hidden');
+        }
+
+        function closePromoModal() {
+            document.getElementById('promoModal').classList.add('hidden');
+        }
+
+        function handlePromoSubmit(e) {
+            e.preventDefault();
+            const nama = document.getElementById('promo-nama').value;
+            const masjid = document.getElementById('promo-masjid').value;
+            const alamat = document.getElementById('promo-alamat').value;
+            const wa = document.getElementById('promo-wa').value;
+
+            // Generate template pesan Whatsapp yang elegan
+            const waMessage = `Assalamualaikum Wr. Wb. Pengembang Si-Masjid,%0A%0ASaya ingin mengajukan pemasangan Sistem Informasi Keuangan & Tabungan Masjid gratis.%0A%0A*Detail Pengaju:*%0A- Nama: ${nama}%0A- Masjid: ${masjid}%0A- Alamat: ${alamat}%0A- WhatsApp: ${wa}%0A%0AMohon panduan untuk setup spreadsheet & deployment di google cloud saya. Terima kasih.`;
+            
+            // Redirect ke API Whatsapp Pengembang (Ganti no WA di bawah ini dengan no WA anda jika sudah siap menerima chat)
+            const waUrl = `https://api.whatsapp.com/send?phone=6282115005539&text=${waMessage}`;
+            window.open(waUrl, '_blank');
+            
+            closePromoModal();
+            showToast("Pesan permohonan telah dibuat. Silakan kirimkan chat di aplikasi WhatsApp!");
+        }
+
+        // LOGIN Logic
+        function setLoginRole(role) {
+            currentLoginRole = role;
+            const btnWarga = document.getElementById('roleBtn-warga');
+            const btnBendahara = document.getElementById('roleBtn-bendahara');
+            const btnAdmin = document.getElementById('roleBtn-admin');
+            const groupWarga = document.getElementById('loginWargaGroup');
+            const groupAdmin = document.getElementById('loginAdminGroup');
+            const usernameInput = document.getElementById('login-admin-user');
+            const loginPwdGroup = document.getElementById('loginPasswordGroup');
+            const loginHintBox = document.getElementById('loginHintBox');
+
+            const inactiveClass = "py-2 px-1 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-800 whitespace-nowrap";
+            const activeClass = "py-2 px-1 rounded-lg text-xs font-bold transition-all bg-white text-emerald-600 shadow-sm whitespace-nowrap";
+
+            btnWarga.className = inactiveClass;
+            btnBendahara.className = inactiveClass;
+            btnAdmin.className = inactiveClass;
+
+            if (role === 'warga') {
+                btnWarga.className = activeClass;
+                groupWarga.classList.remove('hidden'); 
+                groupAdmin.classList.add('hidden');
+                
+                loginHintBox.innerHTML = `
+                    <li><span class="font-bold">Jamaah:</span> Pilih "Bapak H. Ahmad Fauzi" (PIN: <code class="font-bold font-mono">J-01</code>)</li>
+                    <li>Atau pilih <span class="font-bold">"UMUM"</span> untuk melihat laporan tanpa sandi.</li>
+                `;
+                checkLoginWargaPasswordVisibility();
+            } else {
+                loginPwdGroup.classList.remove('hidden');
+                document.getElementById('login-password').required = true;
+                
+                if (role === 'bendahara') {
+                    btnBendahara.className = activeClass;
+                    groupWarga.classList.add('hidden'); 
+                    groupAdmin.classList.remove('hidden');
+                    usernameInput.value = 'bendahara';
+                    loginHintBox.innerHTML = `
+                        <li><span class="font-bold">Bendahara:</span> Gunakan Sandi <code class="font-bold font-mono">bendahara123</code></li>
+                    `;
+                } else {
+                    btnAdmin.className = activeClass;
+                    groupWarga.classList.add('hidden'); 
+                    groupAdmin.classList.remove('hidden');
+                    usernameInput.value = 'admin';
+                    loginHintBox.innerHTML = `
+                        <li><span class="font-bold">Takmir (Admin):</span> Gunakan Sandi <code class="font-bold font-mono">takmir123</code></li>
+                    `;
+                }
+            }
+        }
+
+        // AUTOCOMPLETE LOGIN SUGGESTIONS
+        function renderLoginWargaSuggestionsList(wargaList) {
+            const container = document.getElementById('login-suggestions');
+            if(!container) return;
+            
+            container.innerHTML = '';
+            
+            // Pilihan Teratas: User Umum (Bypass Password & Hanya Akses Laporan Keuangan)
+            const publicItem = document.createElement('div');
+            publicItem.className = "px-4 py-3 hover:bg-amber-50 text-slate-700 text-sm cursor-pointer border-b border-dashed border-amber-100 flex justify-between items-center transition-colors font-semibold";
+            publicItem.innerHTML = `
+                <div>
+                    <span class="font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md mr-2">UMUM</span>
+                    <span class="text-slate-800">User Umum / Publik (Tanpa Sandi)</span>
+                </div>
+                <span class="text-[10px] text-amber-600 font-bold font-mono">Bebas PIN</span>
+            `;
+            publicItem.onclick = () => selectLoginWargaFromSuggestion('UMUM', 'User Umum (Hanya Laporan)');
+            container.appendChild(publicItem);
+
+            wargaList.forEach(w => {
+                const item = document.createElement('div');
+                item.className = "px-4 py-3 hover:bg-emerald-50 text-slate-700 text-sm cursor-pointer border-b border-slate-100 last:border-none flex justify-between items-center transition-colors";
+                item.innerHTML = `
+                    <div>
+                        <span class="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md mr-2">${w.blok}</span>
+                        <span class="font-semibold text-slate-800">${w.nama}</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 font-medium font-mono">Pilih</span>
+                `;
+                item.onclick = () => selectLoginWargaFromSuggestion(w.blok, w.nama);
+                container.appendChild(item);
+            });
+        }
+
+        function showLoginSuggestions() {
+            document.getElementById('login-suggestions').classList.remove('hidden');
+            filterLoginSuggestions();
+        }
+
+        function filterLoginSuggestions() {
+            const query = document.getElementById('login-warga-search').value.toLowerCase();
+            const sortedWarga = [...state.warga].sort((a,b) => a.blok.localeCompare(b.blok, undefined, {numeric: true, sensitivity: 'base'}));
+            
+            const filtered = sortedWarga.filter(w => 
+                w.blok.toLowerCase().includes(query) || 
+                w.nama.toLowerCase().includes(query)
+            );
+            
+            renderLoginWargaSuggestionsList(filtered);
+        }
+
+        function selectLoginWargaFromSuggestion(blok, nama) {
+            document.getElementById('login-warga-search').value = `${blok} - ${nama}`;
+            document.getElementById('login-warga-blok').value = blok;
+            document.getElementById('login-suggestions').classList.add('hidden');
+            
+            checkLoginWargaPasswordVisibility();
+        }
+
+        function checkLoginWargaPasswordVisibility() {
+            const selectedBlok = document.getElementById('login-warga-blok').value;
+            const loginPwdGroup = document.getElementById('loginPasswordGroup');
+            const pwdInput = document.getElementById('login-password');
+
+            if (selectedBlok === 'UMUM') {
+                loginPwdGroup.classList.add('hidden');
+                pwdInput.required = false;
+                pwdInput.value = '';
+            } else {
+                loginPwdGroup.classList.remove('hidden');
+                pwdInput.required = true;
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const password = document.getElementById('login-password').value.trim();
+            
+            if (currentLoginRole === 'warga') {
+                const selectedBlok = document.getElementById('login-warga-blok').value;
+                if (!selectedBlok) { showToast("Harap pilih nama / status login Anda!", true); return; }
+
+                if (selectedBlok === 'UMUM') {
+                    curSession.isLoggedIn = true; 
+                    curSession.role = 'umum'; 
+                    curSession.userBlok = 'UMUM';
+                    enterApplication();
+                } else {
+                    const pinGlobal = state.settings.password_warga || 'jamaah123';
+                    const isPasswordValid = (password === pinGlobal || password.toLowerCase() === selectedBlok.toLowerCase());
+
+                    if (isPasswordValid) {
+                        curSession.isLoggedIn = true; 
+                        curSession.role = 'warga'; 
+                        curSession.userBlok = selectedBlok;
+                        enterApplication();
+                    } else {
+                        showToast("PIN salah! Gunakan Nomor Anggota Anda (cth: J-01) atau PIN Jamaah.", true);
+                    }
+                }
+            } else if (currentLoginRole === 'bendahara') {
+                if (password === (state.settings.password_bendahara || 'bendahara123')) {
+                    curSession.isLoggedIn = true; curSession.role = 'bendahara'; curSession.userBlok = '';
+                    enterApplication();
+                } else showToast("Password Bendahara salah!", true);
+            } else {
+                if (password === state.settings.password_admin) {
+                    curSession.isLoggedIn = true; curSession.role = 'admin'; curSession.userBlok = '';
+                    enterApplication();
+                } else showToast("Password Takmir salah!", true);
+            }
+        }
+
+        function enterApplication() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            
+            const badge = document.getElementById('userBadgeRole');
+            const tabPengaturan = document.getElementById('tab-pengaturan');
+            const tabWarga = document.getElementById('tab-warga');
+            const tabIuran = document.getElementById('tab-iuran');
+
+            document.getElementById('adminFormSection').classList.add('hidden');
+            document.getElementById('reportMainSection').className = "lg:col-span-3 space-y-6";
+
+            if (curSession.role === 'admin' || curSession.role === 'bendahara') {
+                badge.innerText = curSession.role === 'admin' ? "Role: Pengurus Takmir" : "Role: Bendahara Masjid"; 
+                badge.className = "text-xs text-amber-300 font-semibold";
+                
+                tabPengaturan.classList.remove('hidden'); tabPengaturan.classList.add('flex');
+                tabWarga.classList.remove('hidden'); tabWarga.classList.add('flex');
+                tabIuran.classList.remove('hidden'); tabIuran.classList.add('flex');
+                
+                document.getElementById('adminFormSection').classList.remove('hidden');
+                document.getElementById('reportMainSection').className = "lg:col-span-2 space-y-6";
+                
+                const searchInput = document.getElementById('iuran-warga-search');
+                searchInput.disabled = false;
+                searchInput.classList.remove('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
+                searchInput.classList.add('bg-slate-50', 'text-slate-700');
+            } else if (curSession.role === 'warga') {
+                badge.innerText = `Role: Jamaah (${curSession.userBlok})`; badge.className = "text-xs text-emerald-300 font-semibold";
+                
+                tabPengaturan.classList.add('hidden'); tabPengaturan.classList.remove('flex');
+                tabWarga.classList.add('hidden'); tabWarga.classList.remove('flex');
+                tabIuran.classList.remove('hidden'); tabIuran.classList.add('flex');
+
+                const hiddenInput = document.getElementById('iuran-warga');
+                const searchInput = document.getElementById('iuran-warga-search');
+                
+                hiddenInput.value = curSession.userBlok;
+                const activeWarga = state.warga.find(w => w.blok === curSession.userBlok);
+                searchInput.value = activeWarga ? `${activeWarga.blok} - ${activeWarga.nama}` : curSession.userBlok;
+                
+                searchInput.disabled = true;
+                searchInput.classList.add('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
+                searchInput.classList.remove('bg-slate-50', 'text-slate-700');
+            } else {
+                badge.innerText = "Role: Pengunjung Umum (Hanya Kas)"; badge.className = "text-xs text-amber-300 font-semibold";
+                
+                tabPengaturan.classList.add('hidden'); tabPengaturan.classList.remove('flex');
+                tabWarga.classList.add('hidden'); tabWarga.classList.remove('flex');
+                tabIuran.classList.add('hidden'); tabIuran.classList.remove('flex');
+            }
+            switchTab('dashboard');
+            showToast(`Berhasil masuk ke simulasi portal masjid.`);
+        }
+
+        function handleLogout() {
+            curSession.isLoggedIn = false; curSession.role = ''; curSession.userBlok = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-warga-search').value = '';
+            document.getElementById('login-warga-blok').value = '';
+            
+            document.getElementById('iuran-warga-search').value = '';
+            document.getElementById('iuran-warga').value = '';
+
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            
+            checkLoginWargaPasswordVisibility();
+            showToast("Keluar dari simulasi.");
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`view-${tabId}`).classList.add('active');
+            
+            ['dashboard', 'iuran', 'pengaturan', 'warga'].forEach(id => {
+                const btn = document.getElementById(`tab-${id}`);
+                if (btn) {
+                    if(id === tabId) {
+                        btn.className = `${btn.className.replace('text-emerald-100 hover:text-white hover:bg-emerald-600', '')} bg-white text-emerald-700 shadow-sm`.trim();
+                    } else {
+                        btn.className = `${btn.className.replace('bg-white text-emerald-700 shadow-sm', '')} text-emerald-100 hover:text-white hover:bg-emerald-600`.trim();
+                    }
+                }
+            });
+
+            if(tabId === 'dashboard') {
+                resetPageAndRender();
+            }
+            if(tabId === 'warga') {
+                wargaCurrentPage = 1;
+                renderWargaTable();
+            }
+            if(tabId === 'iuran') {
+                if (curSession.role === 'warga') {
+                    const activeWarga = state.warga.find(w => w.blok === curSession.userBlok);
+                    document.getElementById('iuran-warga-search').value = activeWarga ? `${activeWarga.blok} - ${activeWarga.nama}` : curSession.userBlok;
+                    document.getElementById('iuran-warga').value = curSession.userBlok;
+                    loadIuranWarga();
+                } else {
+                    const hiddenVal = document.getElementById('iuran-warga').value;
+                    if(!hiddenVal) {
+                        document.getElementById('iuran-placeholder').classList.remove('hidden');
+                        document.getElementById('iuran-grid-container').classList.add('hidden');
+                    }
+                }
+            }
+        }
+
+        function initApp() {
+            toggleLoader(true);
+            document.getElementById('tx-tanggal').valueAsDate = new Date();
+            const date = new Date();
+            document.getElementById('filter-start').value = new Date(date.getFullYear(), date.getMonth(), 1).toISOString().split('T')[0];
+            document.getElementById('filter-end').value = new Date(date.getFullYear(), date.getMonth() + 1, 0).toISOString().split('T')[0];
+
+            setTimeout(() => { 
+                applyStateToUI(); 
+                toggleLoader(false); 
+            }, 500);
+        }
+
+        function applyStateToUI() {
+            const namaMasjid = state.settings.nama_masjid;
+            const nominalTabungan = state.settings.nominal_tabungan;
+
+            document.title = namaMasjid;
+            document.getElementById('appTitleHeader').innerText = namaMasjid;
+            document.getElementById('loginHeaderTitle').innerText = namaMasjid;
+
+            document.getElementById('set-nama').value = namaMasjid;
+            document.getElementById('set-nominal').value = nominalTabungan;
+            document.getElementById('set-cat-masuk').value = state.settings.kategori_pemasukan;
+            document.getElementById('set-cat-keluar').value = state.settings.kategori_pengeluaran;
+            document.getElementById('set-pwd-admin').value = state.settings.password_admin;
+            document.getElementById('set-pwd-bendahara').value = state.settings.password_bendahara || 'bendahara123';
+            document.getElementById('set-pwd-warga').value = state.settings.password_warga;
+
+            updateKategoriDropdown();
+            updateWargaDropdowns();
+            resetPageAndRender();
+            if(curSession.role === 'admin' || curSession.role === 'bendahara') renderWargaTable();
+        }
+
+        function updateWargaDropdowns() {
+            const sortedWarga = [...state.warga].sort((a,b) => a.blok.localeCompare(b.blok, undefined, {numeric: true, sensitivity: 'base'}));
+            renderWargaSuggestionsList(sortedWarga);
+            renderLoginWargaSuggestionsList(sortedWarga);
+        }
+
+        // SEARCHABLE JAMAAH AUTOCOMPLETE LOGIC (Untuk Tab Tabungan)
+        function renderWargaSuggestionsList(wargaList) {
+            const container = document.getElementById('warga-suggestions');
+            if(!container) return;
+            
+            container.innerHTML = '';
+            if(wargaList.length === 0) {
+                container.innerHTML = `<div class="px-4 py-3 text-sm text-slate-400 italic text-center">Data Jamaah tidak ditemukan</div>`;
+                return;
+            }
+
+            wargaList.forEach(w => {
+                const item = document.createElement('div');
+                item.className = "px-4 py-3 hover:bg-emerald-50 text-slate-700 text-sm cursor-pointer border-b border-slate-100 last:border-none flex justify-between items-center transition-colors";
+                item.innerHTML = `
+                    <div>
+                        <span class="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md mr-2">${w.blok}</span>
+                        <span class="font-semibold text-slate-800">${w.nama}</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 font-medium font-mono">Pilih</span>
+                `;
+                item.onclick = () => selectWargaFromSuggestion(w.blok, w.nama);
+                container.appendChild(item);
+            });
+        }
+
+        function showWargaSuggestions() {
+            const searchInput = document.getElementById('iuran-warga-search');
+            if (searchInput.disabled) return;
+            
+            document.getElementById('warga-suggestions').classList.remove('hidden');
+            filterWargaSuggestions();
+        }
+
+        function filterWargaSuggestions() {
+            const query = document.getElementById('iuran-warga-search').value.toLowerCase();
+            const sortedWarga = [...state.warga].sort((a,b) => a.blok.localeCompare(b.blok, undefined, {numeric: true, sensitivity: 'base'}));
+            
+            const filtered = sortedWarga.filter(w => 
+                w.blok.toLowerCase().includes(query) || 
+                w.nama.toLowerCase().includes(query)
+            );
+            
+            renderWargaSuggestionsList(filtered);
+        }
+
+        function selectWargaFromSuggestion(blok, nama) {
+            document.getElementById('iuran-warga-search').value = `${blok} - ${nama}`;
+            document.getElementById('iuran-warga').value = blok;
+            document.getElementById('warga-suggestions').classList.add('hidden');
+            loadIuranWarga();
+        }
+
+        // Close suggestions dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            const container = document.getElementById('searchable-warga-container');
+            if (container && !container.contains(e.target)) {
+                const suggestions = document.getElementById('warga-suggestions');
+                if(suggestions) suggestions.classList.add('hidden');
+            }
+            
+            const loginContainer = document.getElementById('loginWargaGroup');
+            if (loginContainer && !loginContainer.contains(e.target)) {
+                const loginSuggestions = document.getElementById('login-suggestions');
+                if(loginSuggestions) loginSuggestions.classList.add('hidden');
+            }
+        });
+
+        // JAMAAH MANAGEMENT LOGIC
+        function renderWargaTable() {
+            const tbody = document.getElementById('warga-table-body');
+            tbody.innerHTML = '';
+            document.getElementById('warga-count').innerText = `${state.warga.length} Jamaah`;
+
+            if (state.warga.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-slate-500 italic">Belum ada data jamaah terdaftar.</td></tr>`;
+                document.getElementById('warga-page-info').innerText = 'Menampilkan 0-0 dari 0 jamaah';
+                document.getElementById('warga-prev-btn').disabled = true;
+                document.getElementById('warga-next-btn').disabled = true;
+                return;
+            }
+
+            wargaFilteredCache = [...state.warga].sort((a, b) => a.blok.localeCompare(b.blok, undefined, {numeric: true}));
+
+            const totalItems = wargaFilteredCache.length;
+            const totalPages = Math.ceil(totalItems / wargaPageSize) || 1;
+            
+            if (wargaCurrentPage > totalPages) wargaCurrentPage = totalPages;
+            if (wargaCurrentPage < 1) wargaCurrentPage = 1;
+
+            const startIndex = (wargaCurrentPage - 1) * wargaPageSize;
+            const endIndex = Math.min(startIndex + wargaPageSize, totalItems);
+            const paginatedItems = wargaFilteredCache.slice(startIndex, endIndex);
+
+            document.getElementById('warga-page-info').innerText = `Menampilkan ${startIndex + 1}-${endIndex} dari ${totalItems} jamaah`;
+            document.getElementById('warga-prev-btn').disabled = wargaCurrentPage === 1;
+            document.getElementById('warga-next-btn').disabled = wargaCurrentPage === totalPages;
+
+            let rowsHTML = '';
+            paginatedItems.forEach(w => {
+                rowsHTML += `
+                    <tr class="hover:bg-slate-50 transition border-b border-slate-100 last:border-0">
+                        <td class="py-3 px-4 font-bold text-slate-700">${w.blok}</td>
+                        <td class="py-3 px-4 text-slate-600">${w.nama}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="editWarga('${w.blok}', '${w.nama.replace(/'/g, "\\'")}')" class="text-emerald-600 hover:bg-emerald-50 p-2 rounded transition inline-block mr-1" title="Edit"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                            <button onclick="deleteWarga('${w.blok}')" class="text-rose-600 hover:bg-rose-50 p-2 rounded transition inline-block" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = rowsHTML;
+            lucide.createIcons();
+        }
+
+        function changeWargaPage(dir) {
+            wargaCurrentPage += dir;
+            renderWargaTable();
+        }
+
+        function editWarga(blok, nama) {
+            document.getElementById('warga-blok').value = blok;
+            document.getElementById('warga-nama').value = nama;
+            document.getElementById('warga-blok').readOnly = true; 
+            document.getElementById('warga-blok').classList.add('bg-slate-200', 'cursor-not-allowed', 'text-slate-500');
+            showToast(`Mode Edit Jamaah ${blok} aktif.`);
+        }
+
+        function resetWargaForm() {
+            document.getElementById('formWarga').reset();
+            document.getElementById('warga-blok').readOnly = false;
+            document.getElementById('warga-blok').classList.remove('bg-slate-200', 'cursor-not-allowed', 'text-slate-500');
+        }
+
+        function handleWargaSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-warga-submit');
+            btn.disabled = true; btn.innerHTML = '<div class="loader !w-4 !h-4"></div>';
+
+            const data = {
+                blok: document.getElementById('warga-blok').value.trim(),
+                nama: document.getElementById('warga-nama').value.trim()
+            };
+
+            toggleLoader(true);
+            setTimeout(() => {
+                const idx = state.warga.findIndex(w => w.blok.toLowerCase() === data.blok.toLowerCase());
+                if (idx !== -1) state.warga[idx].nama = data.nama; else state.warga.push(data);
+                
+                localStorage.setItem('simasjid_demo_state', JSON.stringify(state));
+                applyStateToUI(); 
+                resetWargaForm();
+                showToast("Simulasi: Data jamaah disimpan ke browser!");
+                btn.disabled = false; btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Simpan Data Jamaah';
+                lucide.createIcons(); 
+                toggleLoader(false);
+            }, 500);
+        }
+
+        function deleteWarga(blok) {
+            showConfirm(
+                "Konfirmasi Hapus Jamaah",
+                `Yakin ingin menghapus jamaah ${blok}? Tindakan ini tidak dapat dibatalkan.`,
+                () => {
+                    toggleLoader(true);
+                    setTimeout(() => {
+                        state.warga = state.warga.filter(w => w.blok !== blok);
+                        localStorage.setItem('simasjid_demo_state', JSON.stringify(state));
+                        applyStateToUI(); 
+                        showToast(`Simulasi: Jamaah ${blok} dihapus.`); 
+                        toggleLoader(false);
+                    }, 500);
+                }
+            );
+        }
+
+        // KEUANGAN & FILTER LOGIC
+        function updateKategoriDropdown() {
+            const txJenis = document.getElementById('tx-jenis').value;
+            const txKat = document.getElementById('tx-kategori');
+            
+            const arrMasuk = state.settings.kategori_pemasukan.split(',').map(s=>s.trim());
+            const arrKeluar = state.settings.kategori_pengeluaran.split(',').map(s=>s.trim());
+
+            txKat.innerHTML = '';
+            const targetArr = txJenis === 'Pemasukan' ? arrMasuk : arrKeluar;
+            
+            let dropOptions = '';
+            targetArr.forEach(c => { dropOptions += `<option value="${c}">${c}</option>`; });
+            txKat.innerHTML = dropOptions;
+
+            const fMasuk = document.getElementById('opt-filter-masuk');
+            const fKeluar = document.getElementById('opt-filter-keluar');
+            
+            let inOptions = '';
+            let outOptions = '';
+            arrMasuk.forEach(c => inOptions += `<option value="${c}">${c}</option>`);
+            arrKeluar.forEach(c => outOptions += `<option value="${c}">${c}</option>`);
+            
+            fMasuk.innerHTML = inOptions;
+            fKeluar.innerHTML = outOptions;
+        }
+
+        function resetPageAndRender() {
+            txCurrentPage = 1;
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            const startStr = document.getElementById('filter-start').value;
+            const endStr = document.getElementById('filter-end').value;
+            const kat = document.getElementById('filter-kategori').value;
+
+            const startTimestamp = startStr ? new Date(startStr).getTime() : 0;
+            const endTimestamp = endStr ? new Date(endStr).setHours(23,59,59,999) : new Date('2100-01-01').getTime();
+
+            globalSaldoAwal = 0;
+            state.transactions.forEach(tx => {
+                const txTime = new Date(tx.tanggal).getTime();
+                if (txTime < startTimestamp) {
+                    if (tx.jenis === 'Pemasukan') globalSaldoAwal += tx.nominal;
+                    else if (tx.jenis === 'Pengeluaran') globalSaldoAwal -= tx.nominal;
+                }
+            });
+
+            let periodTx = state.transactions.filter(tx => {
+                const txTime = new Date(tx.tanggal).getTime();
+                return txTime >= startTimestamp && 
+                       txTime <= endTimestamp && 
+                       (kat === 'Semua' || tx.kategori === kat) && 
+                       tx.nominal > 0;
+            });
+
+            periodTx.sort((a, b) => new Date(a.tanggal).getTime() - new Date(b.tanggal).getTime());
+
+            let currentSaldo = globalSaldoAwal;
+            let sumMasukF = 0; 
+            let sumKeluarF = 0;
+
+            const kategoriMasukMap = {};
+            const kategoriKeluarMap = {};
+
+            state.settings.kategori_pemasukan.split(',').forEach(c => kategoriMasukMap[c.trim()] = 0);
+            state.settings.kategori_pengeluaran.split(',').forEach(c => kategoriKeluarMap[c.trim()] = 0);
+
+            txFilteredCache = periodTx.map(tx => {
+                const isMasuk = tx.jenis === 'Pemasukan';
+                const trimKat = tx.kategori.trim();
+                if (isMasuk) {
+                    currentSaldo += tx.nominal;
+                    sumMasukF += tx.nominal;
+                    if (kategoriMasukMap.hasOwnProperty(trimKat)) {
+                        kategoriMasukMap[trimKat] += tx.nominal;
+                    } else {
+                        kategoriMasukMap[trimKat] = tx.nominal;
+                    }
+                } else {
+                    currentSaldo -= tx.nominal;
+                    sumKeluarF += tx.nominal;
+                    if (kategoriKeluarMap.hasOwnProperty(trimKat)) {
+                        kategoriKeluarMap[trimKat] += tx.nominal;
+                    } else {
+                        kategoriKeluarMap[trimKat] = tx.nominal;
+                    }
+                }
+                return {
+                    ...tx,
+                    runningSaldo: currentSaldo
+                };
+            });
+
+            const displayTx = [...txFilteredCache].reverse();
+
+            const listPenerimaan = document.getElementById('rekap-list-penerimaan');
+            const listPengeluaran = document.getElementById('rekap-list-pengeluaran');
+
+            listPenerimaan.innerHTML = '';
+            listPengeluaran.innerHTML = '';
+
+            let hasMasukData = false;
+            Object.keys(kategoriMasukMap).forEach(k => {
+                const val = kategoriMasukMap[k];
+                if (val > 0 || kat === 'Semua') {
+                    hasMasukData = true;
+                    listPenerimaan.innerHTML += `
+                        <div class="flex justify-between items-center py-1 border-b border-emerald-100 last:border-none">
+                            <span class="text-slate-600 truncate mr-2 font-medium" title="${k}">${k}</span>
+                            <span class="font-bold text-emerald-700 font-mono">${formatRp(val)}</span>
+                        </div>
+                    `;
+                }
+            });
+            if (!hasMasukData) {
+                listPenerimaan.innerHTML = `<div class="text-slate-400 italic text-center py-4">Tidak ada penerimaan</div>`;
+            }
+
+            let hasKeluarData = false;
+            Object.keys(kategoriKeluarMap).forEach(k => {
+                const val = kategoriKeluarMap[k];
+                if (val > 0 || kat === 'Semua') {
+                    hasKeluarData = true;
+                    listPengeluaran.innerHTML += `
+                        <div class="flex justify-between items-center py-1 border-b border-rose-100 last:border-none">
+                            <span class="text-slate-600 truncate mr-2 font-medium" title="${k}">${k}</span>
+                            <span class="font-bold text-rose-700 font-mono">${formatRp(val)}</span>
+                        </div>
+                    `;
+                }
+            });
+            if (!hasKeluarData) {
+                listPengeluaran.innerHTML = `<div class="text-slate-400 italic text-center py-4">Tidak ada pengeluaran</div>`;
+            }
+
+            document.getElementById('rekap-total-masuk').innerText = formatRp(sumMasukF);
+            document.getElementById('rekap-total-keluar').innerText = formatRp(sumKeluarF);
+            document.getElementById('rekap-saldo-awal').innerText = formatRp(globalSaldoAwal);
+            document.getElementById('rekap-masuk-ringkas').innerText = formatRp(sumMasukF);
+            document.getElementById('rekap-keluar-ringkas').innerText = formatRp(sumKeluarF);
+            document.getElementById('rekap-saldo-akhir').innerText = formatRp(globalSaldoAwal + sumMasukF - sumKeluarF);
+
+            const tbody = document.getElementById('dash-table-body');
+            tbody.innerHTML = '';
+
+            const totalItems = displayTx.length;
+            const totalPages = Math.ceil(totalItems / txPageSize) || 1;
+
+            if (txCurrentPage > totalPages) txCurrentPage = totalPages;
+            if (txCurrentPage < 1) txCurrentPage = 1;
+
+            const startIndex = (txCurrentPage - 1) * txPageSize;
+            const endIndex = Math.min(startIndex + txPageSize, totalItems);
+            const paginatedTx = displayTx.slice(startIndex, endIndex);
+
+            document.getElementById('tx-page-info').innerText = `Menampilkan ${totalItems === 0 ? 0 : startIndex + 1}-${endIndex} dari ${totalItems} data`;
+            document.getElementById('tx-prev-btn').disabled = txCurrentPage === 1;
+            document.getElementById('tx-next-btn').disabled = txCurrentPage === totalPages;
+
+            let tableHTML = '';
+
+            if (startStr && (txCurrentPage === totalPages || totalItems === 0)) {
+                tableHTML += `
+                    <tr class="bg-slate-100 font-semibold text-slate-600">
+                        <td class="py-2 px-4 whitespace-nowrap">${formatTgl(startStr)}</td>
+                        <td class="py-2 px-4" colspan="2">[SALDO AWAL KAS SEBELUM PERIODE INI]</td>
+                        <td class="py-2 px-4 text-right">-</td>
+                        <td class="py-2 px-4 text-right">-</td>
+                        <td class="py-2 px-4 text-right text-slate-800">${formatRp(globalSaldoAwal)}</td>
+                        <td class="py-2 px-4 text-center">-</td>
+                    </tr>
+                `;
+            }
+
+            if(totalItems === 0 && !startStr) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500 italic">Tidak ada mutasi kas pada periode ini.</td></tr>`;
+            } else {
+                const isPrivileged = curSession.role === 'admin' || curSession.role === 'bendahara';
+                
+                paginatedTx.forEach(tx => {
+                    const isMasuk = tx.jenis === 'Pemasukan';
+                    const nom = tx.nominal;
+
+                    tableHTML += `
+                        <tr class="hover:bg-slate-50 transition border-b border-slate-50 text-slate-700">
+                            <td class="py-3 px-4 whitespace-nowrap">${formatTgl(tx.tanggal)}</td>
+                            <td class="py-3 px-4">
+                                <div class="font-medium text-slate-800">${tx.keterangan}</div>
+                                ${tx.blokRef ? `<div class="text-[10px] bg-emerald-100 text-emerald-800 inline-block px-1.5 rounded mt-0.5 font-bold">Jamaah: ${tx.blokRef}</div>` : ''}
+                            </td>
+                            <td class="py-3 px-4"><span class="text-xs px-2 py-1 rounded-full bg-slate-100 border text-slate-600">${tx.kategori}</span></td>
+                            <td class="py-3 px-4 text-right font-medium text-emerald-600 bg-emerald-50/20">${isMasuk ? formatRp(nom) : '-'}</td>
+                            <td class="py-3 px-4 text-right font-medium text-rose-600 bg-rose-50/20">${!isMasuk ? formatRp(nom) : '-'}</td>
+                            <td class="py-3 px-4 text-right font-bold text-slate-900 bg-blue-50/10">${formatRp(tx.runningSaldo)}</td>
+                            <td class="py-3 px-4 text-center">
+                                ${isPrivileged ? `<button onclick="deleteDailyTx('${tx.id}')" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded transition inline-block" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '-'}
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML += tableHTML;
+            }
+
+            let totalM = 0; 
+            let totalK = 0;
+            for (let i = 0; i < state.transactions.length; i++) {
+                const tx = state.transactions[i];
+                if (tx.jenis === 'Pemasukan') totalM += tx.nominal;
+                else if (tx.jenis === 'Pengeluaran') totalK += tx.nominal;
+            }
+
+            document.getElementById('dash-saldo').innerText = formatRp(totalM - totalK);
+            document.getElementById('dash-masuk').innerText = formatRp(sumMasukF);
+            document.getElementById('dash-keluar').innerText = formatRp(sumKeluarF);
+
+            lucide.createIcons();
+        }
+
+        function changeTxPage(dir) {
+            txCurrentPage += dir;
+            renderDashboard();
+        }
+
+        function deleteDailyTx(id) {
+            showConfirm(
+                "Hapus Transaksi Kas",
+                "Apakah Anda yakin ingin menghapus transaksi kas harian ini? Tindakan ini akan memengaruhi saldo kas keseluruhan.",
+                () => {
+                    toggleLoader(true);
+                    setTimeout(() => {
+                        state.transactions = state.transactions.filter(tx => tx.id.toString() !== id.toString());
+                        localStorage.setItem('simasjid_demo_state', JSON.stringify(state));
+                        applyStateToUI(); 
+                        showToast("Simulasi: Transaksi harian berhasil dihapus."); 
+                        toggleLoader(false);
+                    }, 500);
+                }
+            );
+        }
+
+        function resetFilter() {
+            document.getElementById('filter-start').value = ''; document.getElementById('filter-end').value = '';
+            document.getElementById('filter-kategori').value = 'Semua'; resetPageAndRender();
+        }
+
+        // TABUNGAN LEDGER LOGIC
+        function loadIuranWarga() {
+            const blok = document.getElementById('iuran-warga').value;
+            const tahun = document.getElementById('iuran-tahun').value;
+            
+            if(!blok || !tahun) { showToast("Pilih jamaah dan masukkan tahun terlebih dahulu.", true); return; }
+
+            const jamaahNama = state.warga.find(w => w.blok === blok)?.nama || '';
+
+            document.getElementById('iuran-placeholder').classList.add('hidden');
+            document.getElementById('iuran-grid-container').classList.remove('hidden');
+            document.getElementById('lbl-iuran-tahun').innerText = `Tahun Buku ${tahun} - Jamaah ${blok}`;
+            document.getElementById('lbl-iuran-nama-jamaah').innerText = `Nama Jamaah: ${jamaahNama}`;
+
+            document.getElementById('iuran-warga-search').value = `${blok} - ${jamaahNama}`;
+
+            const adminTabForm = document.getElementById('adminTabunganFormSection');
+            if (curSession.role === 'admin' || curSession.role === 'bendahara') {
+                adminTabForm.classList.remove('hidden');
+                document.getElementById('tab-tanggal').valueAsDate = new Date();
+                document.getElementById('tab-nominal').value = state.settings.nominal_tabungan || '100000';
+            } else {
+                adminTabForm.classList.add('hidden');
+            }
+
+            const historiIuran = state.transactions.filter(tx => 
+                tx.kategori === 'Tabungan Jamaah' && 
+                tx.blokRef.toString().trim() === blok.toString().trim() && 
+                tx.tahunRef.toString().trim() === tahun.toString().trim()
+            );
+
+            historiIuran.sort((a,b) => new Date(a.tanggal).getTime() - new Date(b.tanggal).getTime());
+
+            const tbody = document.getElementById('tab-table-body');
+            tbody.innerHTML = '';
+
+            let totalSetor = 0;
+            let totalTarik = 0;
+            let tableHTML = '';
+
+            if (historiIuran.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 italic">Belum ada riwayat mutasi transaksi tabungan untuk periode ini.</td></tr>`;
+            } else {
+                const isPrivileged = curSession.role === 'admin' || curSession.role === 'bendahara';
+                
+                historiIuran.forEach(tx => {
+                    const isSetor = tx.jenis === 'Pemasukan';
+                    const nom = tx.nominal;
+                    if (isSetor) totalSetor += nom; else totalTarik += nom;
+
+                    const aksiBtn = isPrivileged 
+                        ? `<button onclick="deleteTabunganTx('${tx.id}')" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded transition inline-block" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
+                        : '-';
+
+                    tableHTML += `
+                        <tr class="hover:bg-slate-50 transition border-b border-slate-50 text-slate-700">
+                            <td class="py-3 px-4 whitespace-nowrap">${formatTgl(tx.tanggal)}</td>
+                            <td class="py-3 px-4 font-medium">${tx.keterangan}</td>
+                            <td class="py-3 px-4 text-right font-medium text-emerald-600">${isSetor ? formatRp(nom) : '-'}</td>
+                            <td class="py-3 px-4 text-right font-medium text-rose-600">${!isSetor ? formatRp(nom) : '-'}</td>
+                            <td class="py-3 px-4 text-center">${aksiBtn}</td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = tableHTML;
+            }
+
+            const saldoAkhir = totalSetor - totalTarik;
+            document.getElementById('tabungan-total-setor').innerText = formatRp(totalSetor);
+            document.getElementById('tabungan-total-tarik').innerText = formatRp(totalTarik);
+            document.getElementById('tabungan-saldo-bersih').innerText = `Saldo Akhir: ${formatRp(saldoAkhir)}`;
+
+            lucide.createIcons();
+        }
+
+        function submitTransaksiTabungan(e) {
+            e.preventDefault();
+            const blok = document.getElementById('iuran-warga').value;
+            const tahun = document.getElementById('iuran-tahun').value;
+            
+            const tanggal = document.getElementById('tab-tanggal').value;
+            const tabJenis = document.getElementById('tab-jenis').value;
+            const keterangan = document.getElementById('tab-keterangan').value;
+            const nominal = document.getElementById('tab-nominal').value;
+
+            if(!tanggal || !nominal || nominal <= 0) { showToast("Data setoran tidak valid!", true); return; }
+
+            const mappedJenis = tabJenis === 'Setoran' ? 'Pemasukan' : 'Pengeluaran';
+
+            showConfirm(
+                "Simpan Transaksi Tabungan",
+                `Simpan transaksi ${tabJenis} sebesar ${formatRp(nominal)} untuk jamaah ${blok}?`,
+                () => {
+                    const dataTx = { 
+                        tanggal: tanggal, 
+                        jenis: mappedJenis, 
+                        kategori: 'Tabungan Jamaah', 
+                        keterangan: `${tabJenis === 'Setoran' ? 'Setoran' : 'Penarikan'} - ${keterangan}`, 
+                        nominal: Number(nominal), 
+                        blokRef: blok, 
+                        bulanRef: (new Date(tanggal).getMonth() + 1).toString(), 
+                        tahunRef: tahun.toString() 
+                    };
+
+                    processDataSave(dataTx, () => { 
+                        showToast(`Simulasi: Transaksi tabungan berhasil disimpan.`); 
+                        document.getElementById('tab-keterangan').value = '';
+                        loadIuranWarga(); 
+                        resetPageAndRender(); 
+                    });
+                }
+            );
+        }
+
+        function deleteTabunganTx(id) {
+            showConfirm(
+                "Hapus Transaksi Tabungan",
+                "Apakah Anda yakin ingin menghapus catatan transaksi tabungan jamaah ini? Tindakan ini akan memotong akumulasi saldo tabungan ybs.",
+                () => {
+                    toggleLoader(true);
+                    setTimeout(() => {
+                        state.transactions = state.transactions.filter(tx => tx.id.toString() !== id.toString());
+                        localStorage.setItem('simasjid_demo_state', JSON.stringify(state));
+                        applyStateToUI(); 
+                        showToast("Simulasi: Transaksi tabungan berhasil dihapus."); 
+                        loadIuranWarga(); 
+                        toggleLoader(false);
+                    }, 500);
+                }
+            );
+        }
+
+        function submitTransaksi(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-tx-submit'); btn.disabled = true; btn.innerHTML = '<div class="loader !w-4 !h-4"></div>';
+
+            const data = {
+                tanggal: document.getElementById('tx-tanggal').value, 
+                jenis: document.getElementById('tx-jenis').value, 
+                kategori: document.getElementById('tx-kategori').value,
+                keterangan: document.getElementById('tx-keterangan').value, 
+                nominal: Number(document.getElementById('tx-nominal').value), 
+                blokRef: '', 
+                bulanRef: '', 
+                tahunRef: ''
+            };
+
+            processDataSave(data, () => {
+                document.getElementById('formTransaksi').reset(); document.getElementById('tx-tanggal').valueAsDate = new Date();
+                updateKategoriDropdown(); showToast("Simulasi: Transaksi kas umum tersimpan!"); resetPageAndRender();
+                btn.disabled = false; btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Simpan Transaksi'; lucide.createIcons();
+            });
+        }
+
+        function submitSettings(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-set-submit'); btn.disabled = true; btn.innerHTML = 'Menyimpan...';
+
+            const newSet = {
+                nama_masjid: document.getElementById('set-nama').value, 
+                nominal_tabungan: document.getElementById('set-nominal').value, 
+                kategori_pemasukan: document.getElementById('set-cat-masuk').value,
+                kategori_pengeluaran: document.getElementById('set-cat-keluar').value, 
+                password_admin: document.getElementById('set-pwd-admin').value, 
+                password_bendahara: document.getElementById('set-pwd-bendahara').value, 
+                password_warga: document.getElementById('set-pwd-warga').value,
+            };
+
+            setTimeout(() => {
+                state.settings.nama_masjid = newSet.nama_masjid;
+                state.settings.nominal_tabungan = newSet.nominal_tabungan;
+                state.settings.kategori_pemasukan = newSet.kategori_pemasukan;
+                state.settings.kategori_pengeluaran = newSet.kategori_pengeluaran;
+                state.settings.password_admin = newSet.password_admin;
+                state.settings.password_bendahara = newSet.password_bendahara;
+                state.settings.password_warga = newSet.password_warga;
+                
+                localStorage.setItem('simasjid_demo_state', JSON.stringify(state));
+                applyStateToUI(); 
+                showToast("Simulasi: Pengaturan berhasil diperbarui!");
+                btn.disabled = false; btn.innerHTML = '<i data-lucide="check-circle" class="w-5 h-5"></i> Simpan Pengaturan'; lucide.createIcons();
+            }, 500);
+        }
+
+        function processDataSave(data, callback) {
+            toggleLoader(true);
+            setTimeout(() => { 
+                data.id = new Date().getTime().toString(); 
+                state.transactions.unshift(data); 
+                localStorage.setItem('simasjid_demo_state', JSON.stringify(state));
+                toggleLoader(false); 
+                if(callback) callback(); 
+            }, 600);
+        }
+
+        // PDF EXPORT FUNCTIONS
+        function exportToPDF() {
+            if(typeof window.jspdf === 'undefined') { showToast("Gagal memuat modul PDF. Silakan ulangi.", true); return; }
+            const { jsPDF } = window.jspdf; const doc = new jsPDF();
+            
+            const namaMasjid = state.settings.nama_masjid;
+            
+            doc.setFontSize(16); doc.text("Laporan Buku Kas Harian", 14, 20);
+            doc.setFontSize(12); doc.text(namaMasjid, 14, 27);
+            
+            const start = document.getElementById('filter-start').value; 
+            const end = document.getElementById('filter-end').value; 
+            const kat = document.getElementById('filter-kategori').value;
+            doc.setFontSize(10); doc.text(`Periode: ${start || '-'} s/d ${end || '-'} | Kategori: ${kat}`, 14, 34);
+
+            const rows = [];
+            
+            if (start) {
+                rows.push([
+                    formatTgl(start),
+                    "[SALDO AWAL KAS SEBELUM PERIODE INI]",
+                    "-",
+                    "-",
+                    "-",
+                    formatRp(globalSaldoAwal)
+                ]);
+            }
+
+            const exportTx = [...txFilteredCache];
+            
+            let totalM = 0;
+            let totalK = 0;
+
+            exportTx.forEach(tx => {
+                const isMasuk = tx.jenis === 'Pemasukan';
+                const nom = tx.nominal;
+                if(isMasuk) totalM += nom; else totalK += nom;
+                
+                rows.push([
+                    formatTgl(tx.tanggal), 
+                    tx.keterangan + (tx.blokRef ? ` (Jamaah: ${tx.blokRef})` : ''), 
+                    tx.kategori, 
+                    isMasuk ? formatRp(nom) : '-', 
+                    !isMasuk ? formatRp(nom) : '-',
+                    formatRp(tx.runningSaldo)
+                ]);
+            });
+
+            doc.autoTable({ 
+                startY: 40, 
+                head: [['Tanggal', 'Keterangan', 'Kategori', 'Debet (Masuk)', 'Kredit (Keluar)', 'Saldo']], 
+                body: rows, 
+                theme: 'grid', 
+                styles: { fontSize: 8 }, 
+                headStyles: { fillColor: [16, 185, 129] } 
+            });
+
+            const finalY = doc.lastAutoTable.finalY || 40;
+            doc.setFontSize(10);
+            doc.text(`Total Debet (Masuk): ${formatRp(totalM)}`, 14, finalY + 10);
+            doc.text(`Total Kredit (Keluar): ${formatRp(totalK)}`, 14, finalY + 16);
+            doc.text(`Saldo Akhir Kas: ${formatRp(globalSaldoAwal + totalM - totalK)}`, 14, finalY + 22);
+            doc.save(`Buku_Kas_Masjid_${new Date().getTime()}.pdf`); 
+            showToast("Buku kas harian berhasil dicetak.");
+        }
+
+        function exportRekapToPDF() {
+            if(typeof window.jspdf === 'undefined') { showToast("Gagal memuat modul PDF. Silakan ulangi.", true); return; }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const namaMasjid = state.settings.nama_masjid;
+            const start = document.getElementById('filter-start').value;
+            const end = document.getElementById('filter-end').value;
+            const kat = document.getElementById('filter-kategori').value;
+
+            doc.setFontSize(16);
+            doc.setTextColor(6, 78, 59); 
+            doc.setFont("Helvetica", "bold");
+            doc.text("LAPORAN REKAPITULASI AKTIVITAS KAS", 14, 20);
+            
+            doc.setFontSize(12);
+            doc.setTextColor(30, 41, 59); 
+            doc.text(namaMasjid, 14, 27);
+            
+            doc.setFontSize(10);
+            doc.setTextColor(100, 116, 139); 
+            doc.setFont("Helvetica", "normal");
+            doc.text(`Periode: ${start ? formatTgl(start) : 'Awal'} s/d ${end ? formatTgl(end) : 'Sekarang'} | Filter Kategori: ${kat}`, 14, 34);
+            
+            doc.setDrawColor(16, 185, 129); 
+            doc.setLineWidth(1);
+            doc.line(14, 38, 196, 38);
+
+            const rows = [];
+            
+            rows.push([{ content: 'I. SALDO AWAL PERIODE KAS', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } }, { content: formatRp(globalSaldoAwal), styles: { fontStyle: 'bold', halign: 'right', fillColor: [241, 245, 249] } }]);
+            rows.push([{ content: 'II. PENERIMAAN KAS (DEBET)', styles: { fontStyle: 'bold', textColor: [6, 78, 59] } }, '']);
+            
+            let totalMasuk = 0;
+            const arrMasuk = state.settings.kategori_pemasukan.split(',').map(s=>s.trim());
+            const kategoriMasukMap = {};
+            arrMasuk.forEach(c => kategoriMasukMap[c] = 0);
+            
+            txFilteredCache.forEach(tx => {
+                if (tx.jenis === 'Pemasukan') {
+                    const trimKat = tx.kategori.trim();
+                    kategoriMasukMap[trimKat] = (kategoriMasukMap[trimKat] || 0) + tx.nominal;
+                    totalMasuk += tx.nominal;
+                }
+            });
+
+            Object.keys(kategoriMasukMap).forEach(k => {
+                const val = kategoriMasukMap[k];
+                if (val > 0 || kat === 'Semua') {
+                    rows.push([`   • ${k}`, { content: formatRp(val), styles: { halign: 'right' } }]);
+                }
+            });
+            
+            rows.push([{ content: '   TOTAL PENERIMAAN', styles: { fontStyle: 'bold' } }, { content: formatRp(totalMasuk), styles: { fontStyle: 'bold', halign: 'right' } }]);
+            rows.push([{ content: 'III. PENGELUARAN KAS (KREDIT)', styles: { fontStyle: 'bold', textColor: [159, 18, 57] } }, '']);
+            
+            let totalKeluar = 0;
+            const arrKeluar = state.settings.kategori_pengeluaran.split(',').map(s=>s.trim());
+            const kategoriKeluarMap = {};
+            arrKeluar.forEach(c => kategoriKeluarMap[c] = 0);
+            
+            txFilteredCache.forEach(tx => {
+                if (tx.jenis === 'Pengeluaran') {
+                    const trimKat = tx.kategori.trim();
+                    kategoriKeluarMap[trimKat] = (kategoriKeluarMap[trimKat] || 0) + tx.nominal;
+                    totalKeluar += tx.nominal;
+                }
+            });
+
+            Object.keys(kategoriKeluarMap).forEach(k => {
+                const val = kategoriKeluarMap[k];
+                if (val > 0 || kat === 'Semua') {
+                    rows.push([`   • ${k}`, { content: formatRp(val), styles: { halign: 'right' } }]);
+                }
+            });
+            
+            rows.push([{ content: '   TOTAL PENGELUARAN', styles: { fontStyle: 'bold' } }, { content: formatRp(totalKeluar), styles: { fontStyle: 'bold', halign: 'right' } }]);
+
+            const surplusDefisit = totalMasuk - totalKeluar;
+            const sdLabel = surplusDefisit >= 0 ? 'IV. SURPLUS (LEBIH) PERIODE BERJALAN' : 'IV. DEFISIT (KURANG) PERIODE BERJALAN';
+            rows.push([{ content: sdLabel, styles: { fontStyle: 'bold', fillColor: [240, 253, 244] } }, { content: formatRp(surplusDefisit), styles: { fontStyle: 'bold', halign: 'right', fillColor: [240, 253, 244] } }]);
+
+            const saldoAkhir = globalSaldoAwal + surplusDefisit;
+            rows.push([{ content: 'V. SALDO AKHIR KAS TERKONEKSI (I + IV)', styles: { fontStyle: 'bold', fillColor: [239, 246, 255] } }, { content: formatRp(saldoAkhir), styles: { fontStyle: 'bold', halign: 'right', fillColor: [239, 246, 255] } }]);
+
+            doc.autoTable({
+                startY: 42,
+                head: [['Keterangan Akun Transaksi', 'Jumlah (Rp)']],
+                body: rows,
+                theme: 'plain',
+                styles: { fontSize: 10, cellPadding: 3.5 },
+                headStyles: { fillColor: [6, 78, 59], textColor: [255, 255, 255], fontStyle: 'bold' },
+                columnStyles: {
+                    0: { cellWidth: 132 },
+                    1: { cellWidth: 48, halign: 'right' }
+                }
+            });
+
+            const finalY = doc.lastAutoTable.finalY || 120;
+            doc.setFontSize(10);
+            doc.setTextColor(30, 41, 59);
+            
+            doc.text("Mengetahui,", 20, finalY + 15);
+            doc.text("Ketua Takmir Masjid,", 20, finalY + 20);
+            doc.text("_________________________", 20, finalY + 42);
+
+            doc.text("Disetujui Oleh,", 130, finalY + 15);
+            doc.text("Bendahara Masjid,", 130, finalY + 20);
+            doc.text("_________________________", 130, finalY + 42);
+
+            doc.save(`Laporan_Rekap_Kas_Masjid_${new Date().getTime()}.pdf`);
+            showToast("Laporan Arus Kas Berhasil di-Export ke PDF!");
+        }
+
+        function exportIuranPDF() {
+            const blok = document.getElementById('iuran-warga').value;
+            const tahun = document.getElementById('iuran-tahun').value;
+            const wName = state.warga.find(w => w.blok === blok)?.nama || '';
+            const namaMasjid = state.settings.nama_masjid;
+
+            const historiIuran = state.transactions.filter(tx => 
+                tx.kategori === 'Tabungan Jamaah' && 
+                tx.blokRef.toString().trim() === blok.toString().trim() && 
+                tx.tahunRef.toString().trim() === tahun.toString().trim()
+            );
+
+            historiIuran.sort((a,b) => new Date(a.tanggal).getTime() - new Date(b.tanggal).getTime());
+
+            const { jsPDF } = window.jspdf; 
+            const doc = new jsPDF();
+            
+            doc.setFontSize(16); doc.text("Buku Rekening Koran Tabungan Jamaah", 14, 20);
+            doc.setFontSize(12); doc.text(namaMasjid, 14, 27);
+            doc.setFontSize(10); doc.text(`No Anggota / Alamat: ${blok}`, 14, 35); 
+            doc.text(`Nama Jamaah: ${wName}`, 14, 40); 
+            doc.text(`Tahun Buku: ${tahun}`, 14, 45);
+
+            const rows = []; 
+            let totalSetor = 0;
+            let totalTarik = 0;
+
+            historiIuran.forEach(tx => {
+                const isSetor = tx.jenis === 'Pemasukan';
+                const nom = tx.nominal;
+                if (isSetor) {
+                    totalSetor += nom;
+                    rows.push([ formatTgl(tx.tanggal), tx.keterangan, formatRp(nom), '-' ]);
+                } else {
+                    totalTarik += nom;
+                    rows.push([ formatTgl(tx.tanggal), tx.keterangan, '-', formatRp(nom) ]);
+                }
+            });
+
+            doc.autoTable({ 
+                startY: 55, 
+                head: [['Tanggal', 'Deskripsi Transaksi', 'Setoran (+)', 'Penarikan (-)']], 
+                body: rows.length > 0 ? rows : [['-', 'Belum ada mutasi transaksi tabungan', '-', '-']], 
+                theme: 'grid', 
+                styles: { fontSize: 9 }, 
+                headStyles: { fillColor: [6, 78, 59] } 
+            });
+
+            const finalY = doc.lastAutoTable.finalY || 55; 
+            doc.text(`Total Setoran (Masuk): ${formatRp(totalSetor)}`, 14, finalY + 10);
+            doc.text(`Total Penarikan (Keluar): ${formatRp(totalTarik)}`, 14, finalY + 16);
+            doc.text(`Saldo Akhir Buku Tabungan: ${formatRp(totalSetor - totalTarik)}`, 14, finalY + 22);
+            
+            doc.save(`Buku_Tabungan_${blok}_Tahun_${tahun}.pdf`); 
+            showToast("Buku rekening tabungan berhasil dicetak.");
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
